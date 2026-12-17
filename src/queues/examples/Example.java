@@ -16,16 +16,16 @@ public final class Example {
         runTest(new FibonacciHeapQueue<>());
     }
 
-    private static void runTest(HandlePriorityQueue<Integer> q) {
-        Queue<Integer> standardView = q;
-        standardView.offer(8);
-        standardView.offer(3);
-        HandlePriorityQueue.Handle h = q.insert(10);
-        q.decreaseKey(h, 1);
+    private static void runTest(HandlePriorityQueue<String> q) {
+        Queue<String> standardView = q;
+        standardView.offer("Ala");
+        standardView.offer("ma");
+        HandlePriorityQueue.Handle<String> h = q.insert("qota");
+        q.decreaseKey(h, "kota");
         System.out.print(q.getClass().getSimpleName() + ": ");
         while (!q.isEmpty()) {
             System.out.print(q.poll() + " ");
         }
-        System.out.println(); // 1 3 8
+        System.out.print("\n");
     }
 }
