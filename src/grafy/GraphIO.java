@@ -39,7 +39,7 @@ class GraphIO {
             }
             boolean directed = in.nextBoolean();
             int n = in.nextInt(), m = in.nextInt();
-            if (n < 5 || n > 20 || m < 0 || m > n * (n - 1) / (directed ? 1 : 2)) {
+            if (n < 1 || m < 0 || m > n * (n - 1) / (directed ? 1 : 2)) {
                 throw new IOException("Niepoprawny rozmiar grafu");
             }
             Vertex[] vertices = new Vertex[n];

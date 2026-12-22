@@ -253,7 +253,7 @@ class AlgorithmFrame extends JFrame {
         menu.add(item);
     }
 
-    void createMenu() {
+    final void createMenu() {
         JMenuBar bar = new JMenuBar();
         JMenu file = new JMenu("Plik"), view = new JMenu("Widok");
         int ctrl = java.awt.event.InputEvent.CTRL_DOWN_MASK;
@@ -326,11 +326,16 @@ class AlgorithmFrame extends JFrame {
                     return;
                 }
                 GraphIO.writeEdgeList(graph, file);
-            } else if ( mode == Mode.READ ) {
+            } else if (mode == Mode.READ) {
                 Graph loaded = GraphIO.read(file);
-                if (loaded.n() > (floyd ? 10 : 20) || mst && loaded.directed
-                        || factory.get() instanceof Dijkstra && loaded.edges.stream().anyMatch(e -> e.w() < 0)) {
-                    throw new IOException("Graf niezgodny z algorytmem");
+                if (loaded.n() > (floyd ? 10 : 100)) {
+                    throw new IOException("Graf jest zbyt duży");
+                }
+                if (mst && loaded.directed) {
+                    throw new IOException("Nie można zbudować MDR dla grafu skierowanego");
+                }
+                if (factory.get() instanceof Dijkstra && loaded.edges.stream().anyMatch(e -> e.w() < 0)) {
+                    throw new IOException("Dijkstra i ujemne krawędzie?");
                 }
                 graph = loaded;
                 n.setValue(graph.n());
@@ -339,7 +344,7 @@ class AlgorithmFrame extends JFrame {
                 connected.setSelected(GraphIO.connected(graph));
                 seed.setText("");
                 installGraph();
-            } else if ( mode == Mode.CONSTRUCT ) {
+            } else if (mode == Mode.CONSTRUCT) {
                 Graph loaded = GraphIO.readEdges(file);
                 if (loaded.n() > (floyd ? 10 : 20) || mst && loaded.directed
                         || factory.get() instanceof Dijkstra && loaded.edges.stream().anyMatch(e -> e.w() < 0)) {
@@ -353,7 +358,7 @@ class AlgorithmFrame extends JFrame {
                 seed.setText("");
                 installGraph();
             } else {
-                throw new IOException("Unknown mode " + mode );
+                throw new IOException("Unknown mode " + mode);
             }
         } catch (IOException e) {
             JOptionPane.showMessageDialog(this, e.getMessage(), "Błąd pliku", JOptionPane.ERROR_MESSAGE);
@@ -376,7 +381,7 @@ class AlgorithmFrame extends JFrame {
         return speed.getValue() == 100 ? -1 : 30 + speed.getValue() * 12;
     }
 
-    void generate() {
+    final void generate() {
         try {
             int count = (Integer) n.getValue();
             graph = GraphGenerator.generate(count, (Integer) density.getValue(), connected.isSelected(), directed.isSelected(), negative.isSelected(), Long.parseLong(seed.getText()));
