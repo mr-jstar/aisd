@@ -1,12 +1,7 @@
 package ag.examples;
 
-import ag.AG;
-import ag.Binarne;
-import ag.Operatory;
-import ag.Operatory.Generator;
-import ag.Operatory.Krzyzowanie;
-import ag.Operatory.Mutacja;
-import ag.Operatory.Selekcja;
+import ag.*;
+import ag.Operatory.*;
 import java.util.*;
 
 /** Odtworzenie doświadczeń z wykładu dla ustalonych danych. */
@@ -39,7 +34,6 @@ public class Eksperymenty {
                     && (masa < inny.masa || wartosc > inny.wartosc);
         }
 
-        @Override
         public String toString() {
             return "(" + masa + "," + wartosc + ")";
         }
@@ -124,7 +118,8 @@ public class Eksperymenty {
                 .sorted(Comparator.comparingInt(Punkt::masa)).toList();
     }
 
-    static void nsga(int ziarno) {
+    static List<List<Punkt>> nsga(int ziarno) {
+        List<List<Punkt>> historia = new ArrayList<>();
         Random r = new Random(ziarno);
         int n = 16;
         List<Osobnik> p = new ArrayList<>();
@@ -132,8 +127,11 @@ public class Eksperymenty {
             p.add(new Osobnik(P.napraw(generator.losuj(r), r)));
         }
         for (int t = 0; t <= 20; t++) {
+            // Kopiujemy tylko niezmienne punkty, nie osobniki zmieniane przez ranking.
+            List<Punkt> front = punktyFrontu(p);
+            historia.add(front);
             if (t == 0 || t == 2 || t == 20) {
-                System.out.println("Pokolenie " + t + ": " + punktyFrontu(p));
+                System.out.println("Pokolenie " + t + ": " + front);
             }
             if (t == 20) break;
             ranking(p);
@@ -146,6 +144,7 @@ public class Eksperymenty {
             razem.sort(NSGA);
             p = new ArrayList<>(razem.subList(0, n));
         }
+        return historia;
     }
 
     static List<Osobnik> pelnyPrzeglad() {
@@ -181,6 +180,12 @@ public class Eksperymenty {
         System.out.println("Dokładny front: " + punktyFrontu(p));
         eksperyment(true, optimum);
         eksperyment(false, optimum);
-        nsga(7);
+        List<List<Punkt>> historia = nsga(7);
+        List<Punkt> wszystkie = p.stream().map(x -> x.punkt).distinct().toList();
+        List<Punkt> dokladny = punktyFrontu(p);
+        if (!java.awt.GraphicsEnvironment.isHeadless()) {
+            javax.swing.SwingUtilities.invokeLater(() ->
+                    WykresPareto.pokaz(wszystkie, dokladny, historia));
+        }
     }
 }

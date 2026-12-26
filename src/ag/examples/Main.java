@@ -1,8 +1,6 @@
 package ag.examples;
 
-import ag.AG;
-import ag.Binarne;
-import ag.Operatory;
+import ag.*;
 import java.util.List;
 
 public class Main {
